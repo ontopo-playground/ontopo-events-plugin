@@ -48,4 +48,17 @@ skills/events-coordinator/        the skill (Agent Skills format)
 commands/events-test.md           Claude Code command
 ```
 
-The server's code lives in the private `ontopo-playground/ontopo-events` repo (`mcp/`). When its tools or rules change, update `skills/events-coordinator/` and bump `version` in both manifests.
+The server's code lives in the private `ontopo-playground/ontopo-events` repo (`mcp/`).
+
+## Releasing
+
+Tools come live from the hosted server: a tool deployed there reaches every agent on its next session, with no plugin release. Everything in this repo (the skill, the command, the manifests, the server address) reaches users only through a new version, because Claude Code and Codex cache installs by version.
+
+1. Deploy the server first, compatible with the current skill: add a tool before the skill mentions it; remove one only after the skill stops using it.
+2. Change the plugin and bump `version` in both `.claude-plugin/plugin.json` and `.codex-plugin/plugin.json` (same value).
+3. Push. The **Release check** workflow fails if the two versions differ, or if `skills/`, `commands/`, `.mcp.json` or a manifest changed without a bump. Run it locally with `bash scripts/check-release.sh origin/main`.
+
+Users then update:
+
+- Claude Code: `claude plugin marketplace update ontopo-playground`, then `claude plugin update ontopo-events@ontopo-playground`, and restart. Or switch on auto-update for the marketplace in `/plugin` → Marketplaces.
+- Codex: `codex plugin marketplace upgrade ontopo-playground`, then `codex plugin add ontopo-events@ontopo-playground`.
