@@ -1,5 +1,14 @@
 # Ontopo Events tools
 
+## Places
+
+You are connected to one account and work in one of its places at a time. Lists, the setup, the calendar, insights, customers and new events all belong to the current place.
+
+| Tool | Use it to |
+| --- | --- |
+| `list_places` | See the account, the place you are in now and the other places you can switch to (with ids). |
+| `switch_place` | Move to another place of the account by `place_id` from `list_places`. Stays until you switch again. |
+
 ## Read
 
 | Tool | Use it to |
@@ -8,7 +17,7 @@
 | `get_event` | Read one event in full: order with ids, totals, payments, offer state, `can_send_free_text`, `quick_actions`. |
 | `get_calendar` | See events between two dates and space conflicts. |
 | `get_insights` | Read the venue's numbers: pipeline, collected, outstanding, by space, type and month. |
-| `get_setup` | Read policy (deposit %, hold time, VAT), spaces, catalog, event types, section library, templates, team. |
+| `get_setup` | Read the current place's policy (deposit %, hold time, VAT), spaces, catalog, event types, section library, templates, and the coordinators an event can be given to. |
 | `list_customers` | Find a customer id and their history. |
 | `list_messages` | Read the conversation; `mark_read` clears unread. |
 
@@ -17,6 +26,7 @@
 | Tool | Notes |
 | --- | --- |
 | `create_event` | Creates a Lead. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`. `event_type_id` starts the order from that type; `space_id` adds room hire; `first_message` opens the 24-hour window. |
+| `assign_event` | Give an event to a coordinator (`coordinator_id` from `get_setup`); leave it out to give it to nobody. |
 | `update_event_details` | Title, date, times, guests, space, layout, budget, language. Guests change per-person lines. Not on Closed. |
 | `mark_event_lost` | Any stage except Closed. |
 | `reopen_event` | Lost → Lead; the earlier offer is cleared. |
