@@ -1,0 +1,15 @@
+{
+  "name": "ontopo-events",
+  "version": "0.1.0",
+  "description": "Ontopo Events for Claude: the hosted Events MCP server and a coordinator skill for running planned events at a venue — leads, orders, offers, customer WhatsApp, payments and closing.",
+  "author": {
+    "name": "Ontopo",
+    "url": "https://ontopo.com"
+  },
+  "homepage": "https://github.com/ontopo-playground/ontopo-events-plugin",
+  "repository": "https://github.com/ontopo-playground/ontopo-events-plugin",
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": "./.mcp.json",
+  "keywords": ["ontopo", "events", "venues", "hospitality", "mcp", "whatsapp"]
+}

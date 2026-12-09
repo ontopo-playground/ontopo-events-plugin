@@ -1,0 +1,17 @@
+{
+  "name": "ontopo-playground",
+  "owner": {
+    "name": "Ontopo"
+  },
+  "metadata": {
+    "description": "Ontopo plugins for Claude Code and Codex"
+  },
+  "plugins": [
+    {
+      "name": "ontopo-events",
+      "description": "The Ontopo Events MCP server plus the coordinator skill: run planned events at a venue from the agent.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

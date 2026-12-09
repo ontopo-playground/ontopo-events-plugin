@@ -1,0 +1,28 @@
+{
+  "name": "ontopo-events",
+  "version": "0.1.0",
+  "description": "Run planned events at a venue with Ontopo Events: leads, orders, offers, customer WhatsApp, payments and closing.",
+  "author": {
+    "name": "Ontopo",
+    "url": "https://ontopo.com"
+  },
+  "homepage": "https://github.com/ontopo-playground/ontopo-events-plugin",
+  "repository": "https://github.com/ontopo-playground/ontopo-events-plugin",
+  "keywords": ["ontopo", "events", "venues", "hospitality", "mcp", "whatsapp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Ontopo Events",
+    "shortDescription": "Run a venue's planned events from Codex",
+    "longDescription": "The Ontopo Events MCP server and a coordinator skill. Find what waits for the venue, build an order, send the offer, talk to the customer on WhatsApp within the rules, record payments and close the event. The agent signs in as you and acts with your role.",
+    "developerName": "Ontopo",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "websiteURL": "https://github.com/ontopo-playground/ontopo-events-plugin",
+    "defaultPrompt": [
+      "What is waiting for the venue today in Ontopo Events?",
+      "Create a lead for a 40-person team offsite next month and build its order.",
+      "Send the offer for the newest lead and hold the space for two days."
+    ]
+  }
+}

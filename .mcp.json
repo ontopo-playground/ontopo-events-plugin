@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "ontopo-events": {
+      "type": "http",
+      "url": "https://events-production-30814bbe.up.railway.app/mcp"
+    }
+  }
+}
