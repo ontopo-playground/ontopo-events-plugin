@@ -6,8 +6,8 @@ Test the Ontopo Events MCP server from this plugin. It is a playground with exam
 
 Work through the tools as a venue coordinator would:
 
-1. Places: `list_places`, then `switch_place` to another place and back (if the account has more than one).
-2. Read: `list_events`, `get_event` on two events, `get_calendar`, `get_insights`, `get_setup`, `list_customers`.
+1. Places: `list_places`. If there is more than one, compare `list_events` with and without `place_id`, and try `create_event` and `get_setup` without a place: the error should say which places to choose from.
+2. Read: `list_events` (also with a small `limit`, following `next_cursor` to the end), `get_event` on two events, in different places if you can, `get_calendar`, `get_insights`, `get_setup` by event, `list_customers`.
 3. Create an event with `create_event`, give it to a coordinator with `assign_event`, then build its order: `add_section`, `add_line`, `update_line`, `add_agenda_item`, `add_note`.
 4. Talk to the customer: `list_messages`, `send_message`, `send_template`, `send_offer`, `extend_hold`.
 5. Money and closing: `record_payment`, `mark_event_lost`, `reopen_event`, `close_event`.

@@ -8,7 +8,7 @@ The plugin bundles:
 - **The `events-coordinator` skill**: the rules the backend enforces and which tool fits which job, so the agent gets it right the first time.
 - **`/events-test`** (Claude Code): walks through every tool and reports what worked.
 
-Access is invite only. The first time a tool is used, the agent opens the Events app in your browser: sign in, read what it asks for and choose **Connect**. The agent then works as you, with your role. "Connected agents" in the app's user menu shows it and disconnects it.
+Access is invite only. The first time a tool is used, the agent opens the Events app in your browser: sign in, read what it asks for and choose **Connect**. The agent then works as you, with your role, in every place you work in. "Connected agents" in the app's user menu shows it and disconnects it.
 
 ## Claude Code
 
