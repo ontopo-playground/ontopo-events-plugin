@@ -12,9 +12,9 @@ An event id is enough for every tool that works on an event. Lists cover every p
 
 | Tool | Use it to |
 | --- | --- |
-| `list_events` | See the inbox: every event in all your places, with its place, stage, value, unread count, last message and next step. Filters: `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
+| `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
 | `get_event` | Read one event in full: order with ids, totals, payments, offer state, `can_send_free_text`, `quick_actions`. |
-| `get_calendar` | See events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. |
+| `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. |
 | `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month. |
 | `get_setup` | Read the setup of one place, by `event_id` or `place_id`: policy (deposit %, hold time, VAT), spaces, catalog, event types, section library, templates, and the coordinators an event can be given to. |
 | `list_customers` | Find a customer id and their history, in all your places. A customer belongs to one place. |

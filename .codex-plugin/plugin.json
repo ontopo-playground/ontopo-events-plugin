@@ -1,6 +1,6 @@
 {
   "name": "ontopo-events",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Run planned events at a venue with Ontopo Events: leads, orders, offers, customer WhatsApp, payments and closing.",
   "author": {
     "name": "Ontopo",
