@@ -1,6 +1,6 @@
 # Ontopo Events plugin
 
-Run a venue's planned events from your AI agent: find what waits for the venue, build the order, send the offer, write to the customer on WhatsApp, record payments and close the event.
+Run a venue's planned events from your AI agent: match a new request to the place and space that fit it, find what waits for the venue, build the order, send the offer, write to the customer on WhatsApp, record payments and close the event. The agent can also set up places, spaces, the catalog and event types, once an owner allows it.
 
 The plugin bundles:
 
@@ -8,7 +8,7 @@ The plugin bundles:
 - **The `events-coordinator` skill**: the rules the backend enforces and which tool fits which job, so the agent gets it right the first time.
 - **`/events-test`** (Claude Code): walks through every tool and reports what worked.
 
-Access is invite only. The first time a tool is used, the agent opens the Events app in your browser: sign in, read what it asks for and choose **Connect**. The agent then works as you, with your role, in every place you work in. "Connected agents" in the app's user menu shows it and disconnects it.
+Access is invite only. The first time a tool is used, the agent opens the Events app in your browser: sign in, read what it asks for and choose **Connect**. The agent then works as you, with your role, in every place you work in. "Connected agents" in the app's user menu shows it and disconnects it. The same screen has the switch "May change settings": while it is off, the agent runs events but cannot touch the venue's settings.
 
 ## Claude Code
 
