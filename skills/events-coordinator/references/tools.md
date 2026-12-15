@@ -14,11 +14,13 @@ An event id is enough for every tool that works on an event. Lists cover every p
 | Tool | Use it to |
 | --- | --- |
 | `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
-| `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`. |
+| `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, and `room`: how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
 | `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. |
 | `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month. |
-| `get_setup` | Read the setup of one place, by `event_id` or `place_id`: profile, `first_message_link` (the public page where a new customer writes in), policy (deposit %, hold time, VAT), spaces (capacity, features, description, joined spaces), catalog (`suggest_for`), event types (occasions, guest range, sections with `suggested` lines), section library, templates, the coordinators an event can be given to, and `can_change_settings`. |
+| `get_setup` | Read the setup of one place, by `event_id` or `place_id`: profile, `first_message_link` (the public page where a new customer writes in), policy (deposit %, hold time, VAT), spaces (capacity, features, description, joined spaces, the names of their layouts, room size, setup and cleanup time, own days and hours), catalog (`suggest_for`), event types (occasions, guest range, sections with `suggested` lines), section library, templates, the coordinators an event can be given to, and `can_change_settings`. |
+| `get_space` | Read one space in full, by `space_id`: what `get_setup` shows for it, plus its photos and videos, its layouts (style, `max_guests`, photos, `floor_plan` with the room's size, tables and seats) and the events coming up in it. `with_plan_items` adds every item of each plan with its position. |
 | `list_customers` | Find a customer id and their history. A customer belongs to the account and is known in every place of it; each event in the history names its place. `search` by name, company, phone or email. |
+| `get_customer` | Read one customer in full, by `customer_id`: `numbers` (events, confirmed value, paid, left to pay, open value, next and last event), `pending` with whose turn it is, active events and the latest activity. |
 | `list_messages` | Read the conversation; `mark_read` clears unread. |
 
 ## Events
@@ -26,7 +28,7 @@ An event id is enough for every tool that works on an event. Lists cover every p
 | Tool | Notes |
 | --- | --- |
 | `create_event` | Creates a Lead in `place_id` (needed when you work in more than one place). Only `title` and `customer` are required: `date`, `start_time`, `end_time` and `guests` may wait. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`; a known phone reuses that customer. `event_type_id` starts the order from that type; `space_id` adds room hire; `occasion`, `requests`, `features`, `budget` + `budget_per_person` record the request; `first_message` opens the 24-hour window. |
-| `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`), layout, occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
+| `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`), `layout` (the name of one of the space's layouts), occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
 | `move_event` | Move a Lead to another place of the same account. Its space, event type and room-hire line are taken off; other lines stay as written. |
 | `assign_event` | Give an event to a coordinator (`coordinator_id` from `get_setup`); leave it out to give it to nobody. |
 | `mark_event_lost` | Any stage except Closed. |
@@ -68,15 +70,19 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 
 ## Settings
 
-For an owner's agent with "May change settings" switched on (`can_change_settings`). Otherwise they answer `error.agent_setup_off`. A `save_…` tool adds when given `place_id` and changes when given the record's id: then only what is passed changes, `null` removes a number and an empty list removes a list. Texts take both languages (`name_en`, `name_he`).
+For an owner's agent with "May change settings" switched on (`can_change_settings`). Otherwise they answer `error.agent_setup_off`. A `save_…` tool adds when given `place_id` and changes when given the record's id: then only what is passed changes, `null` removes a number and an empty list removes a list. `save_layout` always takes the `space_id`, and the `layout_id` to change one. Texts take both languages (`name_en`, `name_he`).
 
 | Tool | Notes |
 | --- | --- |
 | `update_place` | Name; profile: `about_en`/`about_he`, `occasions`, `min_guests`, `max_guests`, `price_per_person_from`/`to`, `event_days` (0 = Sunday), `opens_at`, `closes_at`; policy: `deposit_percent`, `offer_holds_space_hours`, `free_cancel_hours_before_start`, `prices_include_vat`. |
 | `add_place` | Add a place to an account (`account_id`, `name`), empty or copied from `copy_setup_from_place_id`. |
-| `save_space` / `remove_space` | `capacity`, `standing_capacity`, `min_guests`, `min_spend`, `description_en`/`he`, `features`, `includes_space_ids` (a joined space), `layouts` (`[{ en, he }]`), `price`, `unit` (FIXED or PER_HOUR), `active`. |
+| `save_space` / `remove_space` | `capacity`, `standing_capacity`, `min_guests`, `min_spend`, `description_en`/`he`, `features`, `includes_space_ids` (a joined space), `price`, `unit` (FIXED or PER_HOUR), `active`; the room's size (`width_m` + `length_m`), `setup_minutes`, `cleanup_minutes`, `min_spend_by_weekday` (`[{ weekday, min_spend }]`), its own `days` and `opens_at` + `closes_at`, `team_note`. `layouts` (`[{ en, he }]`) is the whole list of names: a layout left out is removed with its plan and photos, so use `save_layout` for one layout. |
+| `save_layout` / `remove_layout` | A layout of a space: `space_id`, and `layout_id` to change one. Name, `style` (ROUNDS, LONG_TABLES, BOARDROOM, U_SHAPE, THEATRE, CLASSROOM, COCKTAIL, CUSTOM), `max_guests`, description, `show_plan_to_customer`. The floor plan: `arrange_for_guests` (not for CUSTOM) or `items`, never both; each replaces the whole plan. `room_width_m` + `room_length_m` set the room. `partly_outside_the_room` in the answer counts what does not fit. |
+| `add_space_media` / `remove_space_media` | A photo or video of a space, or of one layout with `layout_id`: `url` (public `https`), `kind` (IMAGE or VIDEO), `caption_en`/`he`, `cover` to put it first. Up to 24 in a gallery. Remove by `media_id` from `get_space`. |
 | `save_catalog_item` / `remove_catalog_item` | `category`, name, description, `unit`, `price`, `dishes` (`[{ en, he }]`), `suggest_for` (occasions), `active`. |
 | `save_event_type` / `remove_event_type` | Name, `occasions`, `min_guests`, `max_guests`, `active`, and `sections` (the whole list, in order): each with `key`, name, `kind`, `default_unit`, `shown_to_customer`, `customer_can_choose`, `counts_in_total`, `room_hire`, `default_lines` (`catalog_item_id`, `per_guest`, `option_of_choice_en`/`he`, `suggested`) and `default_agenda` (`time`, `title_en`/`he`). A key of the section library or of a stored section starts from it. Leave `sections` out to keep them. |
+
+**Plan items** (`items` in `save_layout`): `kind` (ROUND, RECT, HIGH_TOP, CHAIR, CHAIR_ROW, SOFA, STAGE, DANCE_FLOOR, BAR, BUFFET, SCREEN, DJ, DOOR, PILLAR, PLANT, TEXT), `x` and `y` (the middle, in centimetres from the room's top-left corner), and optionally `w`, `h`, `r` (degrees clockwise), `seats`, `seating` (RECT only: AROUND, SIDES, ONE_SIDE) and `label`.
 
 The team and Ontopo operators are managed in the app only.
 
