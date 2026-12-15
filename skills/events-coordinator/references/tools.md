@@ -6,32 +6,47 @@ An event id is enough for every tool that works on an event. Lists cover every p
 
 | Tool | Use it to |
 | --- | --- |
-| `list_places` | See where you can work: accounts, your role in each, `can_change_settings`, and places with their ids, what waits there and what each is like (about, occasions, guest range, price for each guest). `search` finds one by name. |
+| `list_places` | See where you can work: accounts, your role in each, `can_change_settings`, and places with their ids, what waits there, how many `new_leads` nobody handles and what each is like (about, occasions, guest range, price for each guest). `search` finds one by name. |
 | `find_fit` | Match a request to the places of one account: which place, space and event type fit. Every input is optional: `guests`, `date`, `start_time`, `end_time`, `budget` + `budget_per_person`, `occasion`, `features`, `standing`. With `event_id` the request is taken from the event. Returns places best first, each with `fits`, `problems`, `notes`, `about`, `best_space_id`, `best_event_type_id`, spaces (`free`, `held_by`, `hire`) and event types (`estimate`, `per_person`, `within_budget`). `not_checked` says what the request left open. |
 
 ## Read
 
 | Tool | Use it to |
 | --- | --- |
-| `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
-| `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, and `room`: how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
+| `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `scope` (NEW: without a coordinator, MINE, ALL), `flag`, `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
+| `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, `flag`, `source`, `follow_up`, `lost` (the reason), `can_take`, `team_notes` (how many comments and calls), and `room`: how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
 | `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. |
-| `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month. |
+| `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month, and `lost_reasons`. |
 | `get_setup` | Read the setup of one place, by `event_id` or `place_id`: profile, `first_message_link` (the public page where a new customer writes in), policy (deposit %, hold time, VAT), spaces (capacity, features, description, joined spaces, the names of their layouts, room size, setup and cleanup time, own days and hours), catalog (`suggest_for`), event types (occasions, guest range, sections with `suggested` lines), section library, templates, the coordinators an event can be given to, and `can_change_settings`. |
 | `get_space` | Read one space in full, by `space_id`: what `get_setup` shows for it, plus its photos and videos, its layouts (style, `max_guests`, photos, `floor_plan` with the room's size, tables and seats) and the events coming up in it. `with_plan_items` adds every item of each plan with its position. |
 | `list_customers` | Find a customer id and their history. A customer belongs to the account and is known in every place of it; each event in the history names its place. `search` by name, company, phone or email. |
 | `get_customer` | Read one customer in full, by `customer_id`: `numbers` (events, confirmed value, paid, left to pay, open value, next and last event), `pending` with whose turn it is, active events and the latest activity. |
 | `list_messages` | Read the conversation; `mark_read` clears unread. |
 
+## Leads and team
+
+All of this is internal. The customer never sees a flag, a follow-up, a source, a call or a comment.
+
+| Tool | Notes |
+| --- | --- |
+| `take_event` | Takes an event nobody handles for the person you work for. Refused when someone else has it. |
+| `set_flag` | `flag` URGENT, PROMISING or DOUBTFUL with an optional `note`; `null` takes it off. |
+| `set_follow_up` | `date`, `time` (10:00 unless given) and `note`, or `clear`. One for each event. Becomes the next step when it arrives. |
+| `log_call` | A call that took place: `result` (ANSWERED, NO_ANSWER, LEFT_MESSAGE, CALL_BACK), `note`, `date` + `time` when it was not just now, and `follow_up_date`, `follow_up_time`, `follow_up_note`. |
+| `list_team_notes` | Comments and calls of an event, and `people`: who can be mentioned. |
+| `add_comment` / `remove_comment` | A comment to the team; "@" and a name from `people` sends that person a notice (`mentioned` says who). Only its writer can remove one. |
+| `my_work` | The events and follow-ups of the person you work for, by date: LATE, TODAY, TOMORROW, WEEK, LATER, NO_DATE. |
+| `list_notices` / `mark_notices_read` | What the app told them, and marking one or all as read. |
+
 ## Events
 
 | Tool | Notes |
 | --- | --- |
-| `create_event` | Creates a Lead in `place_id` (needed when you work in more than one place). Only `title` and `customer` are required: `date`, `start_time`, `end_time` and `guests` may wait. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`; a known phone reuses that customer. `event_type_id` starts the order from that type; `space_id` adds room hire; `occasion`, `requests`, `features`, `budget` + `budget_per_person` record the request; `first_message` opens the 24-hour window. |
-| `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`), `layout` (the name of one of the space's layouts), occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
+| `create_event` | Creates a Lead in `place_id` (needed when you work in more than one place). Only `title` and `customer` are required: `date`, `start_time`, `end_time` and `guests` may wait. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`; a known phone reuses that customer. `event_type_id` starts the order from that type; `space_id` adds room hire; `occasion`, `requests`, `features`, `budget` + `budget_per_person` record the request; `source` (WHATSAPP, PHONE, WEBSITE, WALK_IN, REFERRAL, AGENT) says where it came from; `first_message` opens the 24-hour window. |
+| `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`), `layout` (the name of one of the space's layouts), occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, source, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
 | `move_event` | Move a Lead to another place of the same account. Its space, event type and room-hire line are taken off; other lines stay as written. |
 | `assign_event` | Give an event to a coordinator (`coordinator_id` from `get_setup`); leave it out to give it to nobody. |
-| `mark_event_lost` | Any stage except Closed. |
+| `mark_event_lost` | Any stage except Closed. `reason` (DATE_TAKEN, PRICE, SIZE, NO_ANSWER, OTHER_PLACE, OTHER) and an optional `note`. |
 | `reopen_event` | Lost → Lead; the earlier offer is cleared. |
 | `close_event` | Confirmed only, on its date or later. |
 | `record_payment` | Marks the payment that is due as paid; `method` = transfer (default), cash, cheque. No amount. |
