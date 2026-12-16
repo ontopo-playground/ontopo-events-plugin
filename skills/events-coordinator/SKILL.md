@@ -1,6 +1,6 @@
 ---
 name: events-coordinator
-description: Run planned events at a venue with the Ontopo Events tools — take in a new request and match it to a place and a space, take and flag new leads, log calls and follow-ups, write to the team, create leads and customers, build the order inside the budget, send the offer, write to the customer on WhatsApp, record payments, mark lost and close, and set up places, spaces with their layouts, floor plans and photos, the catalog and event types. Use whenever the user works on an event request, an event, an order, an offer, a customer, a message, a call, a follow-up, a team comment, a payment, their own work for the day, the venue's calendar or numbers, or the venue's settings in Ontopo Events, even if they don't name the tools.
+description: Run planned events at a venue with the Ontopo Events tools — take in a new request and match it to a place and a space, take and flag new leads, log calls and follow-ups, set calls, visits and tastings, hold dates, write to the team, create leads and customers, build the order inside the budget, send the offer and the contract, keep the guest list and the tasks, write to the customer on WhatsApp, record payments, mark lost and close, and set up places, spaces with their layouts, floor plans and photos, the catalog and event types. Use whenever the user works on an event request, an event, an order, an offer, a customer, a message, a call, a follow-up, a team comment, a payment, their own work for the day, the venue's calendar or numbers, or the venue's settings in Ontopo Events, even if they don't name the tools.
 ---
 
 # Ontopo Events coordinator
@@ -12,7 +12,7 @@ Work from the event: an event is held in a place, and the place brings its space
 ## How to work
 
 1. **Find the event, then work by its id.** `list_events` is the inbox of every place (`only_your_turn` shows what waits for the venue; `scope` `NEW` shows events without a coordinator, `MINE` the ones of the person you work for; `flag` narrows by the team's mark; `next_cursor` means there are more). It holds active events only: lost events, and closed ones that are fully paid, are seen in the Ontopo Events app, so send the user there for them. From then on the `event_id` is all a tool needs. Never guess an id: take event ids from `list_events`, section and line ids from `get_event`, catalog, space, event-type and template ids from `get_setup` with that `event_id` (or from `find_fit`), customer ids from `list_customers`, layout and photo ids from `get_space`.
-2. **Read the event before changing it.** `get_event` gives the order with ids, the stage, `can_send_free_text`, the customer's language and the `quick_actions` that fit the stage. Follow its `next_step`.
+2. **Read the event before changing it.** `get_event` gives the order with ids, the stage, `can_send_free_text`, the customer's language and the `quick_actions` that fit the stage. Follow its `goal` and its `next_step`.
 3. **Check the calendar before you commit a space.** `get_calendar` flags a conflict when two Offer or Confirmed events hold the same space at the same time.
 4. **A place matters in a few cases only.** To narrow a list (`place_id` or `account_id`), to read or change a place's setup, and to create an event (`create_event` with `place_id`). Take the id from `list_places`. For a new request, `find_fit` says which place fits; if the user already named the place, use it.
 5. **Keep accounts apart.** They are separate businesses: never carry customers, prices or messages from one into another, and name the place when you list events from several.
@@ -28,10 +28,20 @@ A request usually arrives as a sentence: "an evening for 30 people from my compa
 4. **Check the customer:** search `list_customers` by phone or name. An existing customer keeps their id, and `get_customer` shows what is open with them and what they owe before you write to them; `create_event` also takes the details of a new one, and a phone number the account already knows is that customer.
 5. **Create the Lead** with `create_event` in the chosen place: `event_type_id` and `space_id` from `find_fit`, plus `source` (where it came from, when the user said), `occasion`, `requests`, `features`, `budget` and `budget_per_person`, and `first_message` when you have the customer's own words. Leave out the date, hours or guests that are not known: the event lists them in `missing_details`. Ask the customer for them (`send_template` `ask_details`, or `send_message` inside the 24-hour window) and fill them in with `update_event_details`.
 6. **Build the order inside the budget:** `get_event` shows the order, the `budget` (with `over_budget_by` when the total is above it) and `suggestions`: catalog items the event's type or its occasion calls for, such as a projector for a business event. Offer them to the user and add the ones they want with `add_suggestion`. When the order is over the budget, say so and propose what to change; do not cut lines on your own.
-7. **Check the room the customer will see.** Set the event's `layout` to one of the space's layouts, by its name from `get_setup`. `room` in `get_event` then shows the photos, the layout's most guests and its floor plan. If `layout_max_guests` or the plan's `seats` is below the event's guests, or `layout_not_found` is there, tell the user before the offer goes out.
+7. **Check the room the customer will see.** Set the event's `layout` to one of the space's layouts, by its name from `get_setup`. `spaces` in `get_event` then shows, for each space, the photos, the layout's most guests and its floor plan. If `layout_max_guests` or the plan's `seats` is below the event's guests, or `layout_not_found` is there, tell the user before the offer goes out.
 8. **Send the offer** with `send_offer`, once the day, the hours and the guests are known and the user is happy with the order.
 
 When a Lead turns out to fit another place of the same account better, `find_fit` with its `event_id` shows where and `move_event` moves it. Only a Lead moves.
+
+## The goal of a lead
+
+Until an event is confirmed, `goal` in `get_event` says what it is moved toward and where that stands. Work on the goal, not only on the latest message.
+
+1. **Make contact:** someone on the team speaks with the customer, or the customer answers a person. The automatic first reply does not count. Where the place takes calls, `send_template` `book_call` lets the customer choose a time by themselves; `get_call_times` shows the open ones. After the call, `finish_meeting` (for a call that was set) or `log_call` (for any other), never both for one call.
+2. **Get them to visit:** `set_meeting` with kind `VISIT` and two or three times; the customer picks one on their page. Afterwards `finish_meeting` with what came out of it. When no visit is needed and the user says so, `set_visit_needed` with `needed: false`.
+3. **Close the offer:** fill in what is missing, send the offer, remind.
+
+When the customer does not answer, the app sets the follow-up by itself. Set one with `set_follow_up` only when the user wants another day.
 
 ## New leads and follow-ups
 
@@ -49,6 +59,22 @@ A first message from a new customer opens a Lead that nobody handles. It waits u
 - **"What do I have today?"** is `my_work`: the person's events and follow-ups by date, in every place. What the app told them is `list_notices`. Leave notices unread unless the user asks or has seen them (`mark_notices_read`).
 - **Writing to a colleague:** `add_comment` on the event, with "@" and the name exactly as in `people` of `list_team_notes`. They get a notice. If the answer has a `warning`, nobody was told: fix the name and say so.
 - **Team comments, calls, flags, follow-ups and sources are internal.** The customer never sees them, so never repeat them in a message or an offer. To write to the customer use `send_message` or `send_template`.
+
+- **The user's own time:** `block_my_time` keeps customers from booking calls then, and `set_meeting` warns about it.
+- **Tasks:** where the place uses them, `list_tasks` shows what has to be done before the day, by whom and by when. `get_workload` (managers and owners) shows what each coordinator carries.
+
+## Dates, terms and the contract
+
+- **Dates are held, not locked.** `hold_date` holds one for a Lead, and an event can consider several (`save_date_option`, `prefer_date_option`). Someone else's earlier hold makes this one the second option: tell the user. Only a Confirmed event takes the space for good.
+- **Terms belong to the offer:** the menu (`set_menu`), discounts (`set_discount`; above the place's limit a manager answers) and when to pay and what canceling costs (`set_terms`). Settle them before `send_offer`.
+- **The contract:** where the place signs contracts, an approved offer moves to the Contract stage. Read it with `get_contract`, fill in the customer's legal details with `save_contract`, then `send_contract`. The customer signs on their own page. Never word legal terms by yourself.
+- **After approval, a change waits for the customer's OK** (`change_requests` in `get_event`). `cancel_change_request` takes it back.
+
+## Before the event and after it
+
+- **Guests:** `save_guests` adds invitations, each with its own link, and `list_guests` shows the answers. The list never changes the price. The number in the order changes only with `confirm_final_number` or `update_event_details`.
+- **After closing:** `get_statement` is the final statement, and `get_survey` what the customer thought.
+- **Money back:** `refund_payment` cannot be undone from here. Ask the user first, with the amount.
 
 ## A customer
 
@@ -68,9 +94,11 @@ Settings are a place's profile and policy (`update_place`), its spaces (`save_sp
 - **Photos and videos:** `add_space_media` takes a public `https` address. Use only the venue's own material, given by the user. Files on their computer are uploaded in the app, on the space's page in Setup.
 - The team (who may sign in, their roles, their places) and Ontopo operators are managed in the app only. Send the user to Setup, Team.
 
+- **Parts a place uses:** `capabilities` in `update_place` switches visits (on unless switched off), contracts, the guest list, tasks and surveys. `auto_messages` switches the messages that go out by themselves; the first reply is on unless switched off. `call_hours` lets customers book calls.
+
 ## Rules the backend enforces
 
-- **Stages:** Lead → Offer → Confirmed → Closed, plus Lost. "Event day" is a Confirmed event on its date.
+- **Stages:** Lead → Offer → Contract (only where the place signs contracts) → Confirmed → Closed, plus Lost. "Event day" is a Confirmed event on its date.
 - **The 24-hour WhatsApp window:** `send_message` (free text) works only within 24 hours of the customer's last message. Outside it, or if the customer never wrote, only `send_template` or `send_offer` reach them. Check `can_send_free_text` first. Write in the customer's language.
 - **Changes after acceptance:** on a Confirmed event, a new priced line in a section the customer sees waits for the customer's OK (status `AWAITING_CUSTOMER`) and stays outside the total. On the event day itself an extra is added directly.
 - **Missing details:** a Lead may not know its day, hours or guests yet. Those fields are then absent and `missing_details` names them. An event without a day is not on the calendar.
@@ -81,8 +109,9 @@ Settings are a place's profile and policy (`update_place`), its spaces (`save_sp
 - **A place's own ids:** spaces, catalog items, event types and coordinators belong to one place. Use those of the event's place; another place's ids come back as not found.
 - **Customers belong to the account:** a customer's id works in every place of their account, and never in another account. The same phone number is the same customer (`error.phone_taken` when you try to add them again).
 - **Joined spaces:** a space made of other spaces is held when any of them is held, and the other way round.
+- **More than one space:** an event can take several spaces at once. Add them with `spaces` in `update_event_details`; each has its own layout and room-hire line, and all of them have to be free. Two spaces that share a floor are refused: use the joined space instead.
 - **Setup and cleanup time:** a space with `setup_minutes` or `cleanup_minutes` is taken for that long before and after each event, so two events can clash although their hours do not touch.
-- **The layout is a name:** an event keeps its layout as text. Its photos and plan are found by that name, so after a layout is renamed or removed, or the event moves to another space, set the event's `layout` again.
+- **The layout is a name:** an event keeps its layout as text. Its photos and plan are found by that name, so after a layout is renamed or removed, or the event moves to another space, set the layout of that space on the event again.
 - **What the customer sees of the room:** the photos on the offer, and the layout's floor plan on the offer and on their event page. `save_layout` with `show_plan_to_customer: false` keeps the plan off their page. A space's `team_note` is never shown to them.
 - **Coordinators:** each event has at most one coordinator. `assign_event` gives it to someone from `get_setup` (coordinators, managers and owners of the place); the events list shows who has each event. When someone leaves the team or stops handling events, their open events return to New leads.
 - **Roles:** staff read events and write team comments. Taking, assigning, flags, follow-ups, calls and marking lost need a coordinator, a manager or an owner.

@@ -14,7 +14,7 @@ An event id is enough for every tool that works on an event. Lists cover every p
 | Tool | Use it to |
 | --- | --- |
 | `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `scope` (NEW: without a coordinator, MINE, ALL), `flag`, `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
-| `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, `flag`, `source`, `follow_up`, `lost` (the reason), `can_take`, `team_notes` (how many comments and calls), and `room`: how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
+| `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, `goal` (what a lead or an offer is moved toward, and where that stands), `flag`, `source`, `follow_up`, `lost` (the reason), `can_take`, `team_notes` (how many comments and calls), and `spaces`: the spaces of the event, the first one first, each with its `hire`, how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
 | `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. |
 | `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month, and `lost_reasons`. |
 | `get_setup` | Read the setup of one place, by `event_id` or `place_id`: profile, `first_message_link` (the public page where a new customer writes in), policy (deposit %, hold time, VAT), spaces (capacity, features, description, joined spaces, the names of their layouts, room size, setup and cleanup time, own days and hours), catalog (`suggest_for`), event types (occasions, guest range, sections with `suggested` lines), section library, templates, the coordinators an event can be given to, and `can_change_settings`. |
@@ -38,12 +38,32 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 | `my_work` | The events and follow-ups of the person you work for, by date: LATE, TODAY, TOMORROW, WEEK, LATER, NO_DATE. |
 | `list_notices` / `mark_notices_read` | What the app told them, and marking one or all as read. |
 
+## Calls, visits and tastings
+
+| Tool | Notes |
+| --- | --- |
+| `set_meeting` | `kind` VISIT, CALL or TASTING with `times`: one is set, up to 6 are proposed and the customer picks. `minutes`, `team_person_id`, `where`, `note`; `tell_customer` (on by default). Warns when the team member is busy; `even_if_busy` sets it anyway. `meeting_id` changes one. |
+| `finish_meeting` | It took place: `result` says what came out of it. `reached: false` when they did not answer or did not come. Do not also log the call. |
+| `cancel_meeting` | Cancels it and tells the customer, unless `tell_customer` is false. |
+| `get_call_times` | The times a customer can book a call at now, for one event. They choose by themselves through `send_template` `book_call`. |
+| `set_visit_needed` | Skips the visit of one lead, or asks for it again. Changes only the goal. |
+| `block_my_time` / `unblock_my_time` | A time the person you work for is not free. Listed in `blocked_times` of `my_work`. |
+
+## Dates
+
+| Tool | Notes |
+| --- | --- |
+| `hold_date` | Holds a date of a Lead or an Offer, or lets it go with `release`. Says who holds it before. |
+| `save_date_option` / `remove_date_option` | Another date the customer considers, up to 6, each with its hours and spaces (`more_space_ids`). |
+| `prefer_date_option` | Makes one of them the event's own date. |
+| `block_days` / `unblock_days` | Closes days of a place or a space. The answer lists events already there. Only when the user asks. |
+
 ## Events
 
 | Tool | Notes |
 | --- | --- |
 | `create_event` | Creates a Lead in `place_id` (needed when you work in more than one place). Only `title` and `customer` are required: `date`, `start_time`, `end_time` and `guests` may wait. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`; a known phone reuses that customer. `event_type_id` starts the order from that type; `space_id` adds room hire; `occasion`, `requests`, `features`, `budget` + `budget_per_person` record the request; `source` (WHATSAPP, PHONE, WEBSITE, WALK_IN, REFERRAL, AGENT) says where it came from; `first_message` opens the 24-hour window. |
-| `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`), `layout` (the name of one of the space's layouts), occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, source, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
+| `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`) and `layout` (the name of one of its layouts) for the first space, `spaces` to add another space, change the layout or `hire` of one, or take one off (`remove: true`), up to 8 in all, occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, source, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
 | `move_event` | Move a Lead to another place of the same account. Its space, event type and room-hire line are taken off; other lines stay as written. |
 | `assign_event` | Give an event to a coordinator (`coordinator_id` from `get_setup`); leave it out to give it to nobody. |
 | `mark_event_lost` | Any stage except Closed. `reason` (DATE_TAKEN, PRICE, SIZE, NO_ANSWER, OTHER_PLACE, OTHER) and an optional `note`. |
@@ -67,12 +87,38 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 | `add_agenda_item` / `update_agenda_item` / `remove_agenda_item` | AGENDA only, e.g. 13:00 Lunch. |
 | `add_note` | Internal note on a section, any stage. |
 
+| `set_menu` | The menu of a line by courses; replaces the whole menu. `guests_choose` on one course. |
+| `set_discount` / `answer_discount` | A percentage or an amount, on a line or the whole order. Above the place's limit it waits for a manager. |
+| `set_terms` | Deposit, payment schedule and what canceling costs, for this event. Lead or Offer. |
+| `discard_draft` | Back to the last version that was sent. Cannot be undone: ask first. |
+| `cancel_change_request` | Takes back a change that waits for the customer's OK. |
+| `set_extras` | Catalog items a customer can add by themselves. Confirmed only. |
+
+## Contract and money
+
+| Tool | Notes |
+| --- | --- |
+| `get_contract` / `save_contract` / `send_contract` | Read it, fill in the legal details or the text, send it. The customer signs on their page. Contract stage only. |
+| `contract_back_to_offer` | Cancels an unsigned contract so the terms can change. Ask first. |
+| `postpone_payment` | Another day for a payment that is due. |
+| `refund_payment` | Records money given back. Cannot be undone from here: ask first. |
+| `get_statement` / `get_survey` | The final statement of a Closed event, and the customer's answers after it. |
+
+## Guests and tasks
+
+| Tool | Notes |
+| --- | --- |
+| `list_guests` / `save_guests` / `update_guest` / `remove_guest` | The guest list: answers, dishes, dietary needs and tables. Each invitation has its own link. |
+| `set_final_numbers_by` / `confirm_final_number` | When the customer gives the final number, and making it final (the order follows). |
+| `list_tasks` / `save_task` / `finish_task` / `remove_task` | What has to be done before the day. A person is told when they get one. |
+| `get_workload` | What each coordinator carries. Managers and owners. |
+
 ## Conversation
 
 | Tool | Notes |
 | --- | --- |
 | `send_message` | Free text, only inside the 24-hour window. |
-| `send_template` | Any time. Keys: `ask_details`, `offer`, `offer_reminder`, `lunch_reminder`, `payment_link`, `event_update`, `thank_you`. |
+| `send_template` | Any time. Keys: `first_reply`, `book_call`, `ask_details`, `offer`, `offer_reminder`, `lunch_reminder`, `payment_link`, `event_update`, `thank_you`. |
 | `send_offer` | Lead or Offer, total above zero, day, hours and guests known. Holds the space; optional `text` above the link. |
 | `extend_hold` | Offer only; 24 hours unless `hours` is given. |
 
@@ -89,7 +135,7 @@ For an owner's agent with "May change settings" switched on (`can_change_setting
 
 | Tool | Notes |
 | --- | --- |
-| `update_place` | Name; profile: `about_en`/`about_he`, `occasions`, `min_guests`, `max_guests`, `price_per_person_from`/`to`, `event_days` (0 = Sunday), `opens_at`, `closes_at`; policy: `deposit_percent`, `offer_holds_space_hours`, `free_cancel_hours_before_start`, `prices_include_vat`. |
+| `update_place` | Name; profile: `about_en`/`about_he`, `occasions`, `min_guests`, `max_guests`, `price_per_person_from`/`to`, `event_days` (0 = Sunday), `opens_at`, `closes_at`; policy: `deposit_percent`, `offer_holds_space_hours`, `free_cancel_hours_before_start`, `prices_include_vat`, `lead_holds_date_hours`, `final_number_days_before`, `discount_limit_percent`; `capabilities`, `auto_messages`, and `call_hours` (when customers can book a call). |
 | `add_place` | Add a place to an account (`account_id`, `name`), empty or copied from `copy_setup_from_place_id`. |
 | `save_space` / `remove_space` | `capacity`, `standing_capacity`, `min_guests`, `min_spend`, `description_en`/`he`, `features`, `includes_space_ids` (a joined space), `price`, `unit` (FIXED or PER_HOUR), `active`; the room's size (`width_m` + `length_m`), `setup_minutes`, `cleanup_minutes`, `min_spend_by_weekday` (`[{ weekday, min_spend }]`), its own `days` and `opens_at` + `closes_at`, `team_note`. `layouts` (`[{ en, he }]`) is the whole list of names: a layout left out is removed with its plan and photos, so use `save_layout` for one layout. |
 | `save_layout` / `remove_layout` | A layout of a space: `space_id`, and `layout_id` to change one. Name, `style` (ROUNDS, LONG_TABLES, BOARDROOM, U_SHAPE, THEATRE, CLASSROOM, COCKTAIL, CUSTOM), `max_guests`, description, `show_plan_to_customer`. The floor plan: `arrange_for_guests` (not for CUSTOM) or `items`, never both; each replaces the whole plan. `room_width_m` + `room_length_m` set the room. `partly_outside_the_room` in the answer counts what does not fit. |
@@ -103,4 +149,4 @@ The team and Ontopo operators are managed in the app only.
 
 ## Local playground only
 
-`customer_send_message`, `customer_choose_option`, `customer_accept_offer`, `customer_pay`, `customer_answer_change`, `customer_save_meal_choices` act as the customer. The hosted server does not offer them.
+`customer_send_message`, `customer_choose_option`, `customer_accept_offer`, `customer_pay`, `customer_answer_change`, `customer_save_meal_choices`, `customer_choose_date`, `customer_choose_meeting`, `customer_book_call`, `customer_cancel_meeting` act as the customer. The hosted server does not offer them.
