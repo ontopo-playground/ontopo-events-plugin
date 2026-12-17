@@ -87,8 +87,9 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 | `add_agenda_item` / `update_agenda_item` / `remove_agenda_item` | AGENDA only, e.g. 13:00 Lunch. |
 | `add_note` | Internal note on a section, any stage. |
 
-| `add_menus` | Puts menus of the place on the order; `as: CHOICE` lets the customer pick between menus of one type, or add one. |
+| `add_menus` | Puts menus of the place on the order; `as: CHOICE` lets the customer pick between menus of one type, or add one. It joins a menu of the same type already on the order. |
 | `set_menu` | One menu of the order: `pick` (all picked dishes, by name or id), and for this event only `options`, `choose`, `over_price`, name, price, quantity. `keep` also saves the list in the settings. |
+| `answer_menu_request` | Approves or declines a customer's request to move to a cheaper menu, or go without one, after they approved (`menu_status.requests`). |
 | `close_menu` | Closes a confirmed event's menu for the kitchen; `closed: false` opens it. |
 | `set_choice_optional` | Whether the customer may leave a choice empty. |
 | `set_discount` / `answer_discount` | A percentage or an amount, on a line or the whole order. Above the place's limit it waits for a manager. |
@@ -143,7 +144,7 @@ For an owner's agent with "May change settings" switched on (`can_change_setting
 | `save_space` / `remove_space` | `capacity`, `standing_capacity`, `min_guests`, `min_spend`, `description_en`/`he`, `features`, `includes_space_ids` (a joined space), `price`, `unit` (FIXED or PER_HOUR), `active`; the room's size (`width_m` + `length_m`), `setup_minutes`, `cleanup_minutes`, `min_spend_by_weekday` (`[{ weekday, min_spend }]`), its own `days` and `opens_at` + `closes_at`, `team_note`. `layouts` (`[{ en, he }]`) is the whole list of names: a layout left out is removed with its plan and photos, so use `save_layout` for one layout. |
 | `save_layout` / `remove_layout` | A layout of a space: `space_id`, and `layout_id` to change one. Name, `style` (ROUNDS, LONG_TABLES, BOARDROOM, U_SHAPE, THEATRE, CLASSROOM, COCKTAIL, CUSTOM), `max_guests`, description, `show_plan_to_customer`. The floor plan: `arrange_for_guests` (not for CUSTOM) or `items`, never both; each replaces the whole plan. `room_width_m` + `room_length_m` set the room. `partly_outside_the_room` in the answer counts what does not fit. |
 | `add_space_media` / `remove_space_media` | A photo or video of a space, or of one layout with `layout_id`: `url` (public `https`), `kind` (IMAGE or VIDEO), `caption_en`/`he`, `cover` to put it first. Up to 24 in a gallery. Remove by `media_id` from `get_space`. |
-| `save_menu` | A menu: `type`, name, `price`, `choose`, `over_price`, and `options` (each with `extra_price` and `diet`). The list replaces the stored one. |
+| `save_menu` | A menu: `type`, name, `price`, `choose`, `over_price`, and `options` (each with `extra_price`, `diet`, `description_en` / `description_he` and `photo_url`). The list replaces the stored one. |
 | `save_catalog_item` / `remove_catalog_item` | `category`, name, description, `unit`, `price`, `suggest_for` (occasions), `active`. |
 | `save_event_type` / `remove_event_type` | Name, `occasions`, `min_guests`, `max_guests`, `active`, and `sections` (the whole list, in order): each with `key`, name, `kind`, `default_unit`, `shown_to_customer`, `customer_can_choose`, `counts_in_total`, `room_hire`, `default_lines` (`catalog_item_id`, `per_guest`, `option_of_choice_en`/`he`, `suggested`) and `default_agenda` (`time`, `title_en`/`he`). A key of the section library or of a stored section starts from it. Leave `sections` out to keep them. |
 
@@ -153,4 +154,4 @@ The team and Ontopo operators are managed in the app only.
 
 ## Local playground only
 
-`customer_send_message`, `customer_choose_option`, `customer_pick_menu`, `customer_accept_offer`, `customer_pay`, `customer_answer_change`, `customer_save_meal_choices`, `customer_choose_date`, `customer_choose_meeting`, `customer_book_call`, `customer_cancel_meeting` act as the customer. The hosted server does not offer them.
+`customer_send_message`, `customer_choose_option`, `customer_pick_menu`, `customer_move_menu`, `customer_accept_offer`, `customer_pay`, `customer_answer_change`, `customer_save_meal_choices`, `customer_choose_date`, `customer_choose_meeting`, `customer_book_call`, `customer_cancel_meeting` act as the customer. The hosted server does not offer them.
