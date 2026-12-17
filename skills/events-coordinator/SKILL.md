@@ -70,7 +70,8 @@ A first message from a new customer opens a Lead that nobody handles. A Lead is 
 ## Dates, terms and the contract
 
 - **Dates are held, not locked.** `hold_date` holds one for a Lead, and an event can consider several (`save_date_option`, `prefer_date_option`). Someone else's earlier hold makes this one the second option: tell the user. Only a Confirmed event takes the space for good.
-- **Terms belong to the offer:** the menu (`set_menu`), discounts (`set_discount`; above the place's limit a manager answers) and when to pay and what canceling costs (`set_terms`). Settle them before `send_offer`.
+- **Food is built from menus:** each has a type (starters, mains, drinks, coffee bar), a list of dishes, how many are picked ("5 of 9") and dishes that cost extra. `add_menus` puts them on the order, or offers them as a choice (`as: CHOICE`). The customer then picks the dishes on their own menu page (`send_template` `menu_reminder` asks them to), or tell you and you pick with `set_menu`. `menu_status` in `get_event` says what is still missing. Do not ask how many guests take each dish unless the menu has `guests_choose`: the kitchen decides the quantities. After the customer approved, a new price or a dish that leaves waits for their OK. `close_menu` hands the menu to the kitchen.
+- **Terms belong to the offer:** the menus, discounts (`set_discount`, with `on: EXTRAS` for only the extra prices of a menu; above the place's limit a manager answers) and when to pay and what canceling costs (`set_terms`). Settle them before `send_offer`.
 - **The contract:** where the place signs contracts, an approved offer moves to the Contract stage. Read it with `get_contract`, fill in the customer's legal details with `save_contract`, then `send_contract`. The customer signs on their own page. Never word legal terms by yourself.
 - **After approval, a change waits for the customer's OK** (`change_requests` in `get_event`). `cancel_change_request` takes it back.
 
@@ -86,7 +87,7 @@ When the user asks about one customer ("what is open with them?", "what do they 
 
 ## Settings
 
-Settings are a place's profile and policy (`update_place`), its spaces (`save_space`) with their layouts (`save_layout`) and photos (`add_space_media`), its catalog (`save_catalog_item`), its event types (`save_event_type`), the matching `remove_…` tools, and a new place (`add_place`). They are what `find_fit` and `suggestions` work from, so a place that is described well is matched well.
+Settings are a place's profile and policy (`update_place`), its spaces (`save_space`) with their layouts (`save_layout`) and photos (`add_space_media`), its menus (`save_menu`), the rest of its catalog (`save_catalog_item`), its event types (`save_event_type`), the matching `remove_…` tools, and a new place (`add_place`). They are what `find_fit` and `suggestions` work from, so a place that is described well is matched well.
 
 - They work only when the person you work for is an **owner** and switched on **"May change settings"** for you. `can_change_settings` in `list_places` and `get_setup` says so. When a tool answers `error.agent_setup_off`, tell the user: "Open Connected agents in the Ontopo Events app and switch on 'May change settings' for this agent." Then wait for them; do not retry on your own. `error.not_allowed` means the person is not an owner there: say so and stop.
 - Change settings only when the user asks. Read `get_setup` first, give only what changes, and give texts in both languages (`name_en`, `name_he`, `about_en`, `about_he`).
