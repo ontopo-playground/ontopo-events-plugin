@@ -13,7 +13,7 @@ An event id is enough for every tool that works on an event. Lists cover every p
 
 | Tool | Use it to |
 | --- | --- |
-| `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `scope` (NEW: without a coordinator, MINE, ALL), `flag`, `stage`, `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
+| `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `scope` (NEW: without a coordinator, MINE, ALL), `phase` (INCOMING: nobody handles it or no first contact yet, OPEN, OFFER: an offer or a contract is out, PRODUCTION: confirmed), `flag`, `stage` (not together with `phase`), `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
 | `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, `goal` (what a lead or an offer is moved toward, and where that stands), `flag`, `source`, `follow_up`, `lost` (the reason), `can_take`, `team_notes` (how many comments and calls), and `spaces`: the spaces of the event, the first one first, each with its `hire`, how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
 | `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. |
 | `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month, and `lost_reasons`. |
@@ -35,7 +35,7 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 | `log_call` | A call that took place: `result` (ANSWERED, NO_ANSWER, LEFT_MESSAGE, CALL_BACK), `note`, `date` + `time` when it was not just now, and `follow_up_date`, `follow_up_time`, `follow_up_note`. |
 | `list_team_notes` | Comments and calls of an event, and `people`: who can be mentioned. |
 | `add_comment` / `remove_comment` | A comment to the team; "@" and a name from `people` sends that person a notice (`mentioned` says who). Only its writer can remove one. |
-| `my_work` | The events and follow-ups of the person you work for, by date: LATE, TODAY, TOMORROW, WEEK, LATER, NO_DATE. |
+| `my_work` | The events and follow-ups of the person you work for, by date: LATE, TODAY, TOMORROW, WEEK, LATER, NO_DATE. `needs_now` says why one needs someone today: WROTE, LATE, BLOCKED, TURN, URGENT. `everyone` (with `place_id`) reads a whole place. |
 | `list_notices` / `mark_notices_read` | What the app told them, and marking one or all as read. |
 
 ## Calls, visits and tastings
@@ -46,7 +46,7 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 | `finish_meeting` | It took place: `result` says what came out of it. `reached: false` when they did not answer or did not come. Do not also log the call. |
 | `cancel_meeting` | Cancels it and tells the customer, unless `tell_customer` is false. |
 | `get_call_times` | The times a customer can book a call at now, for one event. They choose by themselves through `send_template` `book_call`. |
-| `set_visit_needed` | Skips the visit of one lead, or asks for it again. Changes only the goal. |
+| `set_visit_needed` | Skips the visit of one lead, or asks for it again. Changes only what the lead is moved toward. |
 | `block_my_time` / `unblock_my_time` | A time the person you work for is not free. Listed in `blocked_times` of `my_work`. |
 
 ## Dates
@@ -62,7 +62,7 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 
 | Tool | Notes |
 | --- | --- |
-| `create_event` | Creates a Lead in `place_id` (needed when you work in more than one place). Only `title` and `customer` are required: `date`, `start_time`, `end_time` and `guests` may wait. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`; a known phone reuses that customer. `event_type_id` starts the order from that type; `space_id` adds room hire; `occasion`, `requests`, `features`, `budget` + `budget_per_person` record the request; `source` (WHATSAPP, PHONE, WEBSITE, WALK_IN, REFERRAL, AGENT) says where it came from; `first_message` opens the 24-hour window. |
+| `create_event` | Creates a Lead in `place_id` (needed when you work in more than one place). Only `title` and `customer` are required: `date`, `start_time`, `end_time` and `guests` may wait. `customer` is an existing id or `{ name, kind: COMPANY\|PRIVATE, phone, company?, language? }`; a known phone reuses that customer. `event_type_id` starts the order from that type; `space_id` adds room hire; `occasion`, `requests`, `features`, `budget` + `budget_per_person` record the request; `source` (WHATSAPP, PHONE, WEBSITE, WALK_IN, REFERRAL, AGENT) says where it came from; `first_message` opens the 24-hour window; `note` is what was said on a call, kept as a team comment; `flag` marks it. `coordinator_id` says who handles it (the person you work for unless given), or `leave_in_incoming` leaves it for a manager to share out. `contacted` only when the team already talked it over with the customer. |
 | `update_event_details` | Title, date, times, guests, space (`space_id`, or `clear_space`) and `layout` (the name of one of its layouts) for the first space, `spaces` to add another space, change the layout or `hire` of one, or take one off (`remove: true`), up to 8 in all, occasion (`null` clears), requests, features, budget (0 clears) + `budget_per_person`, source, language. Fills in a lead's missing details. Guests change per-person lines. Not on Closed. |
 | `move_event` | Move a Lead to another place of the same account. Its space, event type and room-hire line are taken off; other lines stay as written. |
 | `assign_event` | Give an event to a coordinator (`coordinator_id` from `get_setup`); leave it out to give it to nobody. |
@@ -77,10 +77,10 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 
 | Tool | Notes |
 | --- | --- |
-| `add_section` | `template_key` from the section library, or `name` + `kind`. |
+| `add_section` | `template_key` from the section library, or `name` + `kind`. `food` is the menu: every place has it, and it goes right after the spaces. |
 | `update_section` / `remove_section` | Remove deletes everything inside and cannot be undone. |
 | `add_line` | ITEMS only. `catalog_item_id`, or custom `name`, `unit`, `quantity`, `unit_price` (₪). |
-| `add_suggestion` | Add a catalog item from `suggestions` in `get_event`. It goes into the section it belongs in, or a new Extras section. |
+| `add_suggestion` | Add a catalog item from `suggestions` in `get_event`. It goes into the section it belongs in, or a new one: the menu for food, Extras for the rest. |
 | `update_line` / `remove_line` | Give only what changes. |
 | `set_line_done` | Event-day checklist; Confirmed only. |
 | `make_choice` / `select_option` | Turn lines into a choice; record the customer's pick. |
