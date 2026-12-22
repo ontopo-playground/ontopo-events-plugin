@@ -1,10 +1,10 @@
-# Ontopo Events plugin
+# Spots Events plugin
 
 Run a venue's planned events from your AI agent: match a new request to the place and space that fit it, find what waits for the venue, build the order, send the offer, write to the customer on WhatsApp, record payments and close the event. The agent can also set up places, spaces, the catalog and event types, once an owner allows it.
 
 The plugin bundles:
 
-- **The Ontopo Events MCP server** (hosted): `https://events-production-30814bbe.up.railway.app/mcp`
+- **The Spots Events MCP server** (hosted): `https://events-production-30814bbe.up.railway.app/mcp`
 - **The `events-coordinator` skill**: the rules the backend enforces and which tool fits which job, so the agent gets it right the first time.
 - **`/events-test`** (Claude Code): walks through every tool and reports what worked.
 

@@ -1,8 +1,8 @@
-# Ontopo Events tools
+# Spots Events tools
 
 ## Places
 
-An event id is enough for every tool that works on an event. Lists cover every place you may work in; narrow them with `place_id` or `account_id`. An Ontopo operator reaches every account and has to narrow them.
+An event id is enough for every tool that works on an event. Lists cover every place you may work in; narrow them with `place_id` or `account_id`. A Spots operator reaches every account and has to narrow them.
 
 | Tool | Use it to |
 | --- | --- |
@@ -152,7 +152,7 @@ For an owner's agent with "May change settings" switched on (`can_change_setting
 
 **Plan items** (`items` in `save_layout`): `kind` (ROUND, RECT, HIGH_TOP, CHAIR, CHAIR_ROW, SOFA, STAGE, DANCE_FLOOR, BAR, BUFFET, SCREEN, DJ, DOOR, PILLAR, PLANT, TEXT), `x` and `y` (the middle, in centimetres from the room's top-left corner), and optionally `w`, `h`, `r` (degrees clockwise), `seats`, `seating` (RECT only: AROUND, SIDES, ONE_SIDE) and `label`.
 
-The team and Ontopo operators are managed in the app only.
+The team and Spots operators are managed in the app only.
 
 ## Local playground only
 

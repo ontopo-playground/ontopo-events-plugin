@@ -1,9 +1,9 @@
 {
   "name": "ontopo-events",
-  "version": "0.11.0",
-  "description": "Run planned events at a venue with Ontopo Events: matching a request to a place, leads, orders, offers, customer WhatsApp, payments, closing and settings.",
+  "version": "0.12.0",
+  "description": "Run planned events at a venue with Spots Events: matching a request to a place, leads, orders, offers, customer WhatsApp, payments, closing and settings.",
   "author": {
-    "name": "Ontopo",
+    "name": "Spots",
     "url": "https://ontopo.com"
   },
   "homepage": "https://github.com/ontopo-playground/ontopo-events-plugin",
@@ -19,10 +19,10 @@
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
-    "displayName": "Ontopo Events",
+    "displayName": "Spots Events",
     "shortDescription": "Run a venue's planned events from Codex",
-    "longDescription": "The Ontopo Events MCP server and a coordinator skill. Match a new request to the place and space that fit it, find what waits for the venue, build an order inside the budget, send the offer, talk to the customer on WhatsApp within the rules, record payments and close the event. With your OK it also sets up places, spaces, the catalog and event types. The agent signs in as you and acts with your role.",
-    "developerName": "Ontopo",
+    "longDescription": "The Spots Events MCP server and a coordinator skill. Match a new request to the place and space that fit it, find what waits for the venue, build an order inside the budget, send the offer, talk to the customer on WhatsApp within the rules, record payments and close the event. With your OK it also sets up places, spaces, the catalog and event types. The agent signs in as you and acts with your role.",
+    "developerName": "Spots",
     "category": "Productivity",
     "capabilities": [
       "Read",
@@ -30,7 +30,7 @@
     ],
     "websiteURL": "https://github.com/ontopo-playground/ontopo-events-plugin",
     "defaultPrompt": [
-      "What is waiting for the venue today in Ontopo Events?",
+      "What is waiting for the venue today in Spots Events?",
       "A company wants an evening for 30 people, up to ₪200 a person. Which of our places fits?",
       "Create a lead for a 40-person team offsite next month and build its order.",
       "Send the offer for the newest lead and hold the space for two days."

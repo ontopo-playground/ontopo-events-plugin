@@ -1,8 +1,8 @@
 ---
-description: Walk through every Ontopo Events tool as a venue coordinator and report what worked and what didn't
+description: Walk through every Spots Events tool as a venue coordinator and report what worked and what didn't
 ---
 
-Test the Ontopo Events MCP server from this plugin. It is a playground with example data: WhatsApp messages and payments are stood in, nothing reaches a real customer and no card is charged, so every tool may be used freely. Do not change any code.
+Test the Spots Events MCP server from this plugin. It is a playground with example data: WhatsApp messages and payments are stood in, nothing reaches a real customer and no card is charged, so every tool may be used freely. Do not change any code.
 
 Work through the tools as a venue coordinator would:
 
