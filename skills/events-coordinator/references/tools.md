@@ -87,6 +87,9 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 | `add_agenda_item` / `update_agenda_item` / `remove_agenda_item` | AGENDA only, e.g. 13:00 Lunch. |
 | `add_note` | Internal note on a section, any stage. |
 
+| `set_dinner` | The food of an offer (Lead and Offer): the whole list. One meal is set, two or more are the customer's choice; or menus by the course. Never both kinds together. Returns `total_from` and `total_to`. |
+| `set_offer_extra` | Drinks, coffee or another extra on an offer: `INCLUDE` (in the price), `CHOICE` (the customer may add it) or `NONE`. |
+| `nearby_dishes` | Dishes that confirmed events around the date already serve. For the team only. |
 | `add_menus` | Puts menus of the place on the order; `as: CHOICE` lets the customer pick between menus of one type, or add one. It joins a menu of the same type already on the order. |
 | `set_menu` | One menu of the order: `pick` (all picked dishes, by name or id), and for this event only `options`, `choose`, `over_price`, name, price, quantity. `keep` also saves the list in the settings. |
 | `answer_menu_request` | Approves or declines a customer's request to move to a cheaper menu, or go without one, after they approved (`menu_status.requests`). |
@@ -146,7 +149,7 @@ For an owner's agent with "May change settings" switched on (`can_change_setting
 | `add_space_media` / `remove_space_media` | A photo or video of a space, or of one layout with `layout_id`: `url` (public `https`), `kind` (IMAGE or VIDEO), `caption_en`/`he`, `cover` to put it first. Up to 24 in a gallery. Remove by `media_id` from `get_space`. |
 | `save_dish` / `remove_dish` | A dish of a place: `place_id` to add, `dish_id` to change. `name_en` / `name_he`, `description_en` / `description_he`, `kosher` (MEAT, DAIRY, PARVE, NOT_KOSHER; null = not marked), `diet`, `allergens`, `station` (COLD, HOT, GRILL, PASTRY, BAR), `photo_url`, `active`. A change reaches every menu that has the dish. Removing leaves it on the menus as a dish written there. |
 | `dishes_from_menus` | Once for a place: makes its dishes out of what its menus already serve, one for each name. Nothing changes for customers or on orders. |
-| `save_menu` | A menu: `type`, name, `price`, `choose`, `over_price`, and `options` (each a dish of the place by `dish_id` with only `extra_price`, or written here with `extra_price`, `diet`, `description_en` / `description_he` and `photo_url`). The list replaces the stored one. |
+| `save_menu` | A menu, or a whole meal (`type: MEAL` with `courses`, each with its own `choose` and `over_price`, and a `course` on every option): `type`, name, `price`, `choose`, `over_price`, and `options` (each a dish of the place by `dish_id` with only `extra_price`, or written here with `extra_price`, `diet`, `description_en` / `description_he` and `photo_url`). The list replaces the stored one. |
 | `save_catalog_item` / `remove_catalog_item` | `category`, name, description, `unit`, `price`, `suggest_for` (occasions), `active`. |
 | `save_event_type` / `remove_event_type` | Name, `occasions`, `min_guests`, `max_guests`, `active`, and `sections` (the whole list, in order): each with `key`, name, `kind`, `default_unit`, `shown_to_customer`, `customer_can_choose`, `counts_in_total`, `room_hire`, `default_lines` (`catalog_item_id`, `per_guest`, `option_of_choice_en`/`he`, `suggested`) and `default_agenda` (`time`, `title_en`/`he`). A key of the section library or of a stored section starts from it. Leave `sections` out to keep them. |
 
