@@ -66,6 +66,8 @@ A first message from a new customer opens a Lead that nobody handles. A Lead is 
 
 - **The user's own time:** `block_my_time` keeps customers from booking calls then, and `set_meeting` warns about it.
 - **Tasks:** where the place uses them, `list_tasks` shows what has to be done before the day, by whom and by when. `get_workload` (managers and owners) shows what each coordinator carries.
+- **Planning by department:** `get_calendar` for sales (`free_hours` is what is still open to sell), `get_kitchen_plan` for the kitchen (portions by day, for prep and purchasing), `get_production_plan` for setup, staff and tasks. Someone with the kitchen role reaches only the kitchen's plan.
+- **Dishes from the kitchen:** before an offer goes out, read `list_kitchen_suggestions`. Tell the user what is open and add or pass with `answer_kitchen_suggestion` when they say so. Never tell the customer that a dish is made for another event.
 
 ## Dates, terms and the contract
 

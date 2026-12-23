@@ -1,6 +1,6 @@
 {
   "name": "ontopo-events",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "description": "Spots Events for Claude: the hosted Events MCP server and a coordinator skill for running planned events at a venue — matching a request to a place and a space, leads, orders, offers, customer WhatsApp, payments, closing and the venue's settings.",
   "author": {
     "name": "Spots",
