@@ -1,6 +1,6 @@
 {
   "name": "ontopo-events",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Run planned events at a venue with Spots Events: matching a request to a place, leads, orders, offers, customer WhatsApp, payments, closing and settings.",
   "author": {
     "name": "Spots",

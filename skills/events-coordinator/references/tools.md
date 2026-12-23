@@ -60,6 +60,17 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 | `prefer_date_option` | Makes one of them the event's own date. |
 | `block_days` / `unblock_days` | Closes days of a place or a space. The answer lists events already there. Only when the user asks. |
 
+## Event meet
+
+| Tool | Notes |
+| --- | --- |
+| `open_event_meet` | One page the team and the customer open together during a call, by the same link. Ask whether prices show (`show_prices`). `send_to_customer` sends the link on WhatsApp. |
+| `get_event_meet` | What is on the board now: dates, spaces, layouts, menus with their dishes, what is chosen and who liked what. |
+| `update_event_meet` | Changes the board; both sides see it at once. The event stays as it is. |
+| `event_meet_hold` | Holds dates of the board, and writes the dates, guests and space on the event. |
+| `event_meet_send_offer` | Puts the whole board on the event and sends it as the offer. Menus not chosen leave the offer. Get the user's yes first. |
+| `end_event_meet` | Closes the link. What was sent or held stays, the rest is dropped. |
+
 ## Events
 
 | Tool | Notes |
