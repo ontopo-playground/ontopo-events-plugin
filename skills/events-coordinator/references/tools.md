@@ -66,9 +66,9 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 | --- | --- |
 | `open_event_meet` | One page the team and the customer open together during a call, by the same link. Ask whether prices show (`show_prices`). `send_to_customer` sends the link on WhatsApp. |
 | `get_event_meet` | What is on the board now: dates, spaces, layouts, menus with their dishes, what is chosen and who liked what. |
-| `update_event_meet` | Changes the board; both sides see it at once. The event stays as it is. |
+| `update_event_meet` | Changes the board; both sides see it at once. The event stays as it is. `add_menu_options` puts menus on the board to compare (up to 6), `add_menu_ids` chooses, `remove_menu_ids` takes them off the board. |
 | `event_meet_hold` | Holds dates of the board, and writes the dates, guests and space on the event. |
-| `event_meet_send_offer` | Puts the whole board on the event and sends it as the offer. Menus not chosen leave the offer. Get the user's yes first. |
+| `event_meet_send_offer` | Puts the whole board on the event and sends it as the offer. The chosen menu goes on it; when several are on the board and none is chosen, all of them go and the customer chooses. Get the user's yes first. |
 | `end_event_meet` | Closes the link. What was sent or held stays, the rest is dropped. |
 
 ## Events
