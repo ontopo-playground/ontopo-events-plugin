@@ -6,7 +6,7 @@ An event id is enough for every tool that works on an event. Lists cover every p
 
 | Tool | Use it to |
 | --- | --- |
-| `list_places` | See where you can work: accounts, your role in each, `can_change_settings`, `closed_places` (switched off; `update_place` with `open: true` brings one back), and places with their ids, what waits there, how many `new_leads` nobody handles and what each is like (about, occasions, guest range, price for each guest). `search` finds one by name. |
+| `list_places` | See where you can work: accounts, your role in each, `can_change_settings`, `can_manage_team`, `closed_places` (switched off; `update_place` with `open: true` brings one back), and places with their ids, what waits there, how many `new_leads` nobody handles and what each is like (about, occasions, guest range, price for each guest). `search` finds one by name. |
 | `find_fit` | Match a request to the places of one account: which place, space and event type fit. Every input is optional: `guests`, `date`, `start_time`, `end_time`, `budget` + `budget_per_person`, `occasion`, `features`, `standing`. With `event_id` the request is taken from the event. Returns places best first, each with `fits`, `problems`, `notes`, `about`, `best_space_id`, `best_event_type_id`, spaces (`free`, `held_by`, `hire`) and event types (`estimate`, `per_person`, `within_budget`). `not_checked` says what the request left open. `kosher` (KOSHER, MEHADRIN): a kitchen that is not kosher fits only by a one-time permit. |
 
 ## Read
@@ -203,7 +203,18 @@ For the agent of an owner or a manager, with "May change settings" switched on (
 
 **Plan items** (`items` in `save_layout`): `kind` (ROUND, RECT, HIGH_TOP, CHAIR, CHAIR_ROW, SOFA, STAGE, DANCE_FLOOR, BAR, BUFFET, SCREEN, DJ, DOOR, PILLAR, PLANT, TEXT), `x` and `y` (the middle, in centimetres from the room's top-left corner), and optionally `w`, `h`, `r` (degrees clockwise), `seats`, `seating` (RECT only: AROUND, SIDES, ONE_SIDE) and `label`.
 
-The team and Spots operators are managed in the app only.
+## The team
+
+With the Team switch on for this agent (`can_manage_team` in `list_places`), which is separate from settings. Otherwise they answer `error.agent_team_off`. Only when the user themself asks, with a yes before each change.
+
+| Tool | Notes |
+| --- | --- |
+| `get_team` | Who is on the team of an account: role, places, whether they can sign in. |
+| `invite_person` | `name`, `email`, `role` (OWNER, MANAGER, SALES, PRODUCTION, STAFF, KITCHEN), and `every_place` or `place_ids`. The address can sign in from then on; no email goes out. |
+| `update_person` | Name, role, places, language, email, or `active: false` to stop them for a while. |
+| `remove_person` | Off the team for good. Their open events go back to the new leads. |
+
+Spots operators, and the switches of an agent, are managed in the app only.
 
 ## Local playground only
 
