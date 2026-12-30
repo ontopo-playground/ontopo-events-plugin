@@ -15,7 +15,7 @@ An event id is enough for every tool that works on an event. Lists cover every p
 | --- | --- |
 | `list_events` | See the inbox: every active event in all your places (not lost, not closed and paid), with its place, stage, value, unread count, last message and next step. Filters: `scope` (NEW: without a coordinator, MINE, ALL), `phase` (INCOMING: nobody handles it or no first contact yet, OPEN, OFFER: an offer or a contract is out, PRODUCTION: confirmed), `flag`, `stage` (not together with `phase`), `only_your_turn`, `coordinator_id`, `search`, `place_id`, `account_id`. A page at a time: pass `next_cursor` back as `cursor`. |
 | `get_event` | Read one event in full: details with `missing_details`, `occasion`, `requests`, `features` and `budget` (`per_person`, `for_the_whole_event`, `over_budget_by`), the order with ids, totals, payments, offer state, `suggestions`, `can_send_free_text`, `quick_actions`, `goal` (what a lead or an offer is moved toward, and where that stands), `flag`, `source`, `follow_up`, `lost` (the reason), `can_take`, `team_notes` (how many comments and calls), and `spaces`: the spaces of the event, the first one first, each with its `hire`, how many photos and videos, the layout's `layout_id` and `layout_max_guests`, its `floor_plan` (`tables`, `seats`, `shown_to_customer`), or `layout_not_found` when the space has no layout by that name. |
-| `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. Also `follow_ups`, `hold_ends`, and `free_hours`: what can still be sold in each space. |
+| `get_calendar` | See active events between two dates in all your places, and space conflicts. Narrow with `place_id` to check one place's spaces. Also `follow_ups`, `hold_ends`, and `free_hours`: what can still be sold in each space. `day_notes` is what the team wrote on the days; `holidays` and `shabbat` are there for places in Israel. `all_places` reads every place of an account in one go. |
 | `get_kitchen_plan` | The kitchen's days: portions of each dish by day, and each event with its dishes, diets and allergies. No prices. At most 45 days. |
 | `get_production_plan` | Production's days: setup, event and clearing times, layout, staff and tasks, and `too_close` when two events in a space leave too little time. |
 | `get_insights` | Read the numbers, one block for each place: pipeline, collected, outstanding, by space, type and month, and `lost_reasons`. |
@@ -44,7 +44,7 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 
 | Tool | Notes |
 | --- | --- |
-| `set_meeting` | `kind` VISIT, CALL or TASTING with `times`: one is set, up to 6 are proposed and the customer picks. `minutes`, `team_person_id`, `where`, `note`; `tell_customer` (on by default). Warns when the team member is busy; `even_if_busy` sets it anyway. `meeting_id` changes one. |
+| `set_meeting` | `kind` VISIT, CALL, TASTING, SKETCH (floor plan), PRODUCTION or OTHER with `times`: one is set, up to 6 are proposed and the customer picks. `minutes`, `team_person_id`, `where`, `note`; `tell_customer` (on by default). Warns when the team member is busy; `even_if_busy` sets it anyway. `meeting_id` changes one. |
 | `finish_meeting` | It took place: `result` says what came out of it. `reached: false` when they did not answer or did not come. Do not also log the call. |
 | `cancel_meeting` | Cancels it and tells the customer, unless `tell_customer` is false. |
 | `get_call_times` | The times a customer can book a call at now, for one event. They choose by themselves through `send_template` `book_call`. |
@@ -59,6 +59,8 @@ All of this is internal. The customer never sees a flag, a follow-up, a source, 
 | `save_date_option` / `remove_date_option` | Another date the customer considers, up to 6, each with its hours and spaces (`more_space_ids`). |
 | `prefer_date_option` | Makes one of them the event's own date. |
 | `block_days` / `unblock_days` | Closes days of a place or a space. The answer lists events already there. Only when the user asks. |
+| `save_day_note` / `remove_day_note` | A note of the team on one day or several (`from`, `to`, hours if needed), for one place or `all_places`. `kind` PRICE is what the day costs in words; it changes no offer. With `note_id` the whole note is replaced. A note for all places needs someone who works in all of them. |
+| `show_holiday` | Hides a holiday from the team's calendar, or shows it again. `date` and `key` come from `holidays` in `get_calendar`. |
 
 ## Event meet
 
@@ -157,7 +159,7 @@ For an owner's agent with "May change settings" switched on (`can_change_setting
 
 | Tool | Notes |
 | --- | --- |
-| `update_place` | Name; profile: `about_en`/`about_he`, `occasions`, `min_guests`, `max_guests`, `price_per_person_from`/`to`, `event_days` (0 = Sunday), `opens_at`, `closes_at`; policy: `deposit_percent`, `offer_holds_space_hours`, `free_cancel_hours_before_start`, `prices_include_vat`, `lead_holds_date_hours`, `final_number_days_before`, `discount_limit_percent`; `capabilities`, `auto_messages`, and `call_hours` (when customers can book a call). Kosher: `kosher_kitchen` (KOSHER, NOT_KOSHER), `kosher_level` (REGULAR, MEHADRIN), `kosher_certificate`, `kosher_by_one_time_permit`, `kosher_permit_days_ahead`. |
+| `update_place` | Name; `color` (its background on the Overview); profile: `about_en`/`about_he`, `occasions`, `min_guests`, `max_guests`, `price_per_person_from`/`to`, `event_days` (0 = Sunday), `opens_at`, `closes_at`; policy: `deposit_percent`, `offer_holds_space_hours`, `free_cancel_hours_before_start`, `prices_include_vat`, `lead_holds_date_hours`, `final_number_days_before`, `discount_limit_percent`; `capabilities`, `auto_messages`, and `call_hours` (when customers can book a call). Kosher: `kosher_kitchen` (KOSHER, NOT_KOSHER), `kosher_level` (REGULAR, MEHADRIN), `kosher_certificate`, `kosher_by_one_time_permit`, `kosher_permit_days_ahead`. |
 | `add_place` | Add a place to an account (`account_id`, `name`), empty or copied from `copy_setup_from_place_id`. |
 | `save_space` / `remove_space` | `capacity`, `standing_capacity`, `min_guests`, `min_spend`, `description_en`/`he`, `features`, `includes_space_ids` (a joined space), `price`, `unit` (FIXED or PER_HOUR), `active`; the room's size (`width_m` + `length_m`), `setup_minutes`, `cleanup_minutes`, `min_spend_by_weekday` (`[{ weekday, min_spend }]`), its own `days` and `opens_at` + `closes_at`, `team_note`. `layouts` (`[{ en, he }]`) is the whole list of names: a layout left out is removed with its plan and photos, so use `save_layout` for one layout. |
 | `save_layout` / `remove_layout` | A layout of a space: `space_id`, and `layout_id` to change one. Name, `style` (ROUNDS, LONG_TABLES, BOARDROOM, U_SHAPE, THEATRE, CLASSROOM, COCKTAIL, CUSTOM), `max_guests`, description, `show_plan_to_customer`. The floor plan: `arrange_for_guests` (not for CUSTOM) or `items`, never both; each replaces the whole plan. `room_width_m` + `room_length_m` set the room. `partly_outside_the_room` in the answer counts what does not fit. |
