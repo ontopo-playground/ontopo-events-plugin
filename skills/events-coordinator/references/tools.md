@@ -137,6 +137,16 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 | `list_tasks` / `save_task` / `finish_task` / `remove_task` | What has to be done before the day. A person is told when they get one. |
 | `get_workload` | What each coordinator carries. Managers and owners. |
 
+## The summary
+
+| Tool | Notes |
+| --- | --- |
+| `update_event_summary` | Production contact, billing contact and number of children. The rest of the summary comes from the event. |
+| `save_outside_supplier` | Someone the customer brings: closed or not, and the technical approval of a show. |
+| `save_promise` | A promise to the customer (also from a message, with `message_id`), or a sales note for the production. |
+| `remove_from_summary` | Takes a promise, a note or a supplier off. Cannot be undone: ask first. |
+| `ask_missing_details` | One message to the customer that asks for everything missing they can answer. Goes out at once. |
+
 ## Conversation
 
 | Tool | Notes |
