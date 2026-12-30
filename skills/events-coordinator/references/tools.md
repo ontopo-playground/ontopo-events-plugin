@@ -146,6 +146,8 @@ Section kinds: `ITEMS` (priced lines), `AGENDA` (times), `TERMS` (payment and te
 | `save_promise` | A promise to the customer (also from a message, with `message_id`), or a sales note for the production. |
 | `remove_from_summary` | Takes a promise, a note or a supplier off. Cannot be undone: ask first. |
 | `ask_missing_details` | One message to the customer that asks for everything missing they can answer. Goes out at once. |
+| `answer_event_questions` | Answers to the questions of the production (`brief.questions` in `get_event`), by `key`. `kind` says what fits. `null` takes one off. |
+| `note_on_dishes` | A note for the team on single dishes of one event, by `line_id` and `dish_id` from `brief.served`. `null` takes it off. |
 
 ## Conversation
 
